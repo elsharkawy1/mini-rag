@@ -11,6 +11,6 @@ def welcome():
     appversion = os.getenv('APP_VERSION')
 
     return {
-        "APP_NAME" : appname
+        "APP_NAME" : appname,
         "APP_VERSION" : appversion
     }
