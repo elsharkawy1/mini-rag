@@ -5,8 +5,8 @@ class settings(BaseSettings):
     APP_NAME: str
     APP_VERSION: str
     GEMINI_API_KEY: str
-    FILE_ALLOWDED_EXTENSIONS: list
-    FILE_SIZE: int
+    FILE_ALLOWDED_TYPES: list
+    FILE_MAX_SIZE: int
 
     model_config = SettingsConfigDict(env_file=".env")
         
