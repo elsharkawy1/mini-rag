@@ -1,6 +1,9 @@
 from .BaseController import BaseController
+from .ProjectController import ProjectController
 from fastapi import  UploadFile
 from models import ResponseSignal
+import random, string, re, os
+
 class DataController(BaseController):
 
 
@@ -16,3 +19,29 @@ class DataController(BaseController):
         if file.size > self.app_settings.FILE_MAX_SIZE * self.size_scale:
             return False, ResponseSignal.FILE_SIZE_EXCEED.value
         return True, ResponseSignal.FILE_UPLOAD_SUCCESS.value
+    
+    def unique_file_path(self, orig_file_name: str, project_id: str ):
+        generate_random_key = self.generate_random_string()
+        project_path = ProjectController().get_project_path(project_id = project_id)
+        cleaned_file_name = self.clean_file_name(orig_file_name= orig_file_name)
+        new_file_path = os.path.join(
+             project_path,
+             generate_random_key+ "_" + cleaned_file_name
+        )
+        #Check if the file exists
+        while os.path.exists(new_file_path):
+            generate_random_key = self.generate_random_string()
+            cleaned_file_name = self.clean_file_name(orig_file_name= orig_file_name)
+            new_file_path = os.path.join(
+                project_path,
+                generate_random_key+ "_" + cleaned_file_name
+            )            
+
+        return new_file_path, generate_random_key+ "_" + cleaned_file_name
+    
+    def clean_file_name(self, orig_file_name):
+    
+            cleaned_file_name = re.sub(r'[^\w.]', '', orig_file_name.strip())
+            cleaned_file_name = cleaned_file_name.replace(" ", "_")
+    
+            return cleaned_file_name
