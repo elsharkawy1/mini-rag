@@ -1,2 +1,2 @@
-from .Enums.ResponseEnums import ResponseSignal
-from .Enums.ProcessingEnum import ProcessingEnum
+from .enums.ResponseEnums import ResponseSignal
+from .enums.ProcessingEnum import ProcessingEnum
