@@ -2,22 +2,58 @@ from fastapi import FastAPI
 from motor.motor_asyncio import AsyncIOMotorClient
 from helpers.config import get_settings
 from routes import base, data
-
+from .stores import LLMProviderFactory
+from .stores import LLMEnums
 app = FastAPI()
 
-##اعمل حسابك في استخدام ال lifespan لان الطريقة بتاعت الevents بقت مهجورة
-@app.on_event("startup")
+
 async def startup_db_client():
     settings = get_settings()
     app.mongo_conn = AsyncIOMotorClient(settings.MONGODB_URL )
     app.db_client = app.mongo_conn[settings.MONGODB_DATABASE]
 
+                               #llm factory
+    llmproviderfactory = LLMProviderFactory(settings)
+                               #generation_model
+    app.generation_client = llmproviderfactory.create(provider = settings.GENERATION_BACKEND) #هيرجع اوبناي كلاينت فيه كل معلوماته
+    app.generation_client.set_generation_model(model_id = settings.GENERATION_MODEL_ID) #خلينا الدالة بعد ما كانت ب نون بقا فيها الموديل اي دي علشان نعرف نستعمله بعدين في الجينيريت تكست
 
-@app.on_event("shutdown")
+
+                                          #embedding_model
+    app.embedding_client = llmproviderfactory.create(provider = settings.EMBEDDING_BACKEND ) 
+    app.embedding_client.set_embedding_model(model_id = settings.EMBEDDING_MODEL_ID, embedding_size = settings.EMBEDDING_MODEL_SIZE ) 
+
+
 async def shutdown_db_client():
     app.mongo_conn.close()
+
+app.router.lifespan.on_startup.append(startup_db_client)
+app.router.lifespan.on_shutdown.append(shutdown_db_client)
 
 
 app.include_router(base.base_router)
 app.include_router(data.data_router)
 
+"""
+ملخص عمل ملف التطبيق الرئيسي (Main App):
+
+* إنشاء الـ "أب": تبدأ الصفحة بتعريف كائن الـ (FastAPI) الذي يمثل نواة المشروع والمحرك الأساسي له.
+* الربط مع "مونجو دي بي": يتم استخدام مكتبة (Motor) لإنشاء اتصال "غير متزامن" مع قاعدة البيانات، حيث يتم جلب رابط الاتصال واسم القاعدة من الـ "سيتينجز".
+* إدارة الـ "إيفينتس": يحتوي الكود على دوال لتشغيل وإغلاق اتصال القاعدة؛ دالة (startup) تفتح الاتصال عند بداية تشغيل السيرفر، ودالة (shutdown) تضمن إغلاق الاتصال بشكل آمن عند التوقف.
+* ملاحظة التحديث: الكود يستخدم حالياً نظام الـ (events) القديم، ومن الأفضل مستقبلاً الانتقال لنظام (lifespan) كما ذكرت في تعليقك لضمان التوافق مع التحديثات الجديدة لـ FastAPI.
+* دمج الـ "روترز": يقوم التطبيق بضم المسارات المختلفة من ملفات الـ (base) والـ (data) باستخدام (include_router)، مما يجعل المشروع منظماً وقابلاً للتوسع.
+"""
+
+"""
+                                             #llm factory story
+ملخص الرحلة في الـ ماين:
+سيتنجز: جهز البيانات.
+
+تعريف بروفايدر فاكتوري: جهز "المفاتيح" اللي بيبني الأدوات.
+
+كرييت: صنع "العميل" (أوبن إيه آي).
+
+سيت موديل: ضبط العميل على "قناة" أو "موديل" معين.
+
+
+"""
