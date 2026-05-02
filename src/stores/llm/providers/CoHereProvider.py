@@ -1,5 +1,5 @@
-from ...LLMEnums import CoHereEnums, DocumentTypeEnum
-from ...LLMInterface import LLMInterface
+from ..LLMEnums import CoHereEnums, DocumentTypeEnum
+from ..LLMInterface import LLMInterface
 import logging
 import cohere 
 
