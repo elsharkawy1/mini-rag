@@ -4,17 +4,17 @@ from .enums.DataBaseEnum import DataBaseEnum
 
 class ProjectModel(BaseDataModel):
     
-    def __init__(self, db_client: object):
+    def __init__(self, db_client: object): #بتاخد الداتا بيز كلاينت بس مبتعرفش تتأكد هو موجود ولا لا علشان محتاجين اويت
         super().__init__(db_client = db_client)
-        self.collection = self.db_client[DataBaseEnum.COLLECTION_PROJECT_NAME.value]
+        self.collection = self.db_client[DataBaseEnum.COLLECTION_PROJECT_NAME.value] #الاقواس دي في المونجو معناها انك بتجيب الكوليكشن اللي جوا قاعدة البيانات
 
     @classmethod
-    async def create_instance(cls,db_client:object):
-        instance = cls(db_client) #شغلنا الانيت
-        await instance.init_collection()
+    async def create_instance(cls,db_client:object): # بتنادي الانيت كوليكشن وبتديها الكلاينت يعني الخلاصة بتتأكد ان الجدول موجود في قاعدة البيانات ودي محتاجة الاويت ومحتاجة الكلاينت في نفس الوقت وفصل المهمة لوحدها
+        instance = cls(db_client) # السطر ده بياخد الكلاس بروجيكت مودل، يعمله اوبجيكت ويديله اتصال قاعدة البيانات db_client
+        await instance.init_collection() #شغلنا الانيت بالاويت لان مينفعش نعملها في دالة الانيت و بمجرد ما تنادي على الكلاس الانيت بتشتغل فبالتالي شغلنا الاويت 
         return instance
 
-    async def init_collection(self):
+    async def init_collection(self): #ب بتتأكد من وجود الكوليكشن ولو مش موجود تريته في قواعد البيانات
         all_collections = await self.db_client.list_collection_names()
         if DataBaseEnum.COLLECTION_PROJECT_NAME.value not in all_collections:
             self.collection = self.db_client[DataBaseEnum.COLLECTION_PROJECT_NAME.value]
@@ -33,7 +33,7 @@ class ProjectModel(BaseDataModel):
         project.id = result.inserted_id #الانسيرتد اي دي عبارة عن خاصية جوا الاوبجيكت ريزلت لانه بقا اوبجيكت بعد ما قلنا انه يساوي الانسيرت وان في المونجو
         return project
         
-        ##فانكشن وظيفتها ترجع اي دي ولو مش موجود تكريته وترجعه (جيت اور كرييت )
+        ##بتشوف لو البروجيكت اللي احنا عايزينه جوا الكوليكشن ولا لو لو موجود بتبعته ولو مش موجود بتكريته وتبعته
     async def get_project_or_create_one(self, project_id: str):
 
         record = await self.collection.find_one({

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from motor.motor_asyncio import AsyncIOMotorClient
 from helpers.config import get_settings
-from routes import base, data
+from routes import base, data,nlp
 from .stores.llm import LLMProviderFactory
 from .stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
 from .stores.llm import LLMEnums
@@ -13,28 +13,37 @@ async def startup_span():
     app.mongo_conn = AsyncIOMotorClient(settings.MONGODB_URL )
     app.db_client = app.mongo_conn[settings.MONGODB_DATABASE]
 
-                               #llm factory
     llmproviderfactory = LLMProviderFactory(settings)
-                               #generation_model
+    vectordb_provider_factory = VectorDBProviderFactory(settings)
+
+
+
+    #generation_model
     app.generation_client = llmproviderfactory.create(provider = settings.GENERATION_BACKEND) #هيرجع اوبناي كلاينت فيه كل معلوماته
     app.generation_client.set_generation_model(model_id = settings.GENERATION_MODEL_ID) #خلينا الدالة بعد ما كانت ب نون بقا فيها الموديل اي دي علشان نعرف نستعمله بعدين في الجينيريت تكست
 
 
-                                          #embedding_model
+    #embedding_model
     app.embedding_client = llmproviderfactory.create(provider = settings.EMBEDDING_BACKEND ) 
     app.embedding_client.set_embedding_model(model_id = settings.EMBEDDING_MODEL_ID, embedding_size = settings.EMBEDDING_MODEL_SIZE ) 
-    
-                                         # db_factory
-    
+
+    #vector_db_client
+    app.vector_db_client = vectordb_provider_factory.create(
+        provider=settings.VECTOR_DB_BACKEND
+     )
+    app.vector_db_client.connect
 
 async def shutdown_span():
     app.mongo_conn.close()
+    app.vector_db_client.disconnect
 
 app.router.lifespan.on_startup.append(startup_span)
 app.router.lifespan.on_shutdown.append(shutdown_span)
 
 app.include_router(base.base_router)
 app.include_router(data.data_router)
+app.include_router(nlp.nlp_router)
+
 
 """
 ملخص عمل ملف التطبيق الرئيسي (Main App):

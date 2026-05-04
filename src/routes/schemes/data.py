@@ -6,3 +6,4 @@ class process_request(BaseModel):
     chunk_size: Optional[int] = 100 #if user didnt write the value put it 100 as a defualt
     overlap_size: Optional[int] = 100
     do_reset: Optional[str] = 0
+
