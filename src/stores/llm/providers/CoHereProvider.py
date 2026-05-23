@@ -17,6 +17,7 @@ class CohereProvider(LLMInterface):
         self.embedding_size = None
         self.client = cohere.Client(api_key=self.api_key)
         self.logger = logging.getLogger(__name__)
+        self.enums = CoHereEnums
 
     def set_generation_model(self, model_id):
         self.generation_model_id = model_id
@@ -67,9 +68,9 @@ class CohereProvider(LLMInterface):
             self.logger.error("Embedding model for CoHere was not set")
             return None
         
-        input_type = CoHereEnums.DOCUMENT
-        if document_type == CoHereEnums.QUERY:
-            input_type = CoHereEnums.QUERY
+        input_type = CoHereEnums.DOCUMENT.value
+        if document_type == DocumentTypeEnum.QUERY.value :
+            input_type = CoHereEnums.QUERY.value
 
         
         response = self.client.embed(
@@ -91,3 +92,8 @@ class CohereProvider(LLMInterface):
             "role": role,
             "message": self.process_text(prompt)
         }
+
+    #async def embed_texts_batch(self, texts: list[str], document_type: str) -> list[list[float]]: #خاص بكوهير بروفايدر
+        
+        
+     

@@ -1,17 +1,19 @@
-from providers import QdrantDBProvider
-from vectordb import VectorDBEnums
-from controllers import BaseController
+from .providers import QdrantDBProvider
+from .VectorDBEnums import VectorDBEnums
+from controllers.BaseController import BaseController
 
 class VectorDBProviderFactory:
     def __init__(self,config : dict):
         self.config = config
-        
+        self.base_controller = BaseController()
+
     def create(self,provider:str):
 
-        if provider == VectorDBEnums.VectorDBEnums.value :
-            db_path = self.BaseController.get_database_path(dn_name = self.config.VECTOR_DB_PATH)
+        if provider == VectorDBEnums.QDRANT.value :
+            db_path = self.base_controller.get_database_path(db_name = self.config.VECTOR_DB_PATH)
             
             return QdrantDBProvider(
                 distance_method = self.config.VECTOR_DB_DISTANCE_METHOD,
                 db_path = db_path
             )
+        return True

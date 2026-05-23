@@ -1,9 +1,10 @@
 from ..VectorDBEnums import DistanceMethodEnums
 from ..VectorDBInterface import VectorDBInterface
-from qdrant_client import models, Distance,QdrantClient
+from qdrant_client import models,QdrantClient
 import logging
 from typing import List
 import uuid
+from models.db_schemes import RetrievedDocument
 
 class QdrantDBProvider(VectorDBInterface):
 
@@ -12,15 +13,17 @@ class QdrantDBProvider(VectorDBInterface):
         self.client = None
         self.db_path = db_path
         self.logger =  logging.getLogger(__name__)
-        self.distance_method = None
+        self.distance_method = DistanceMethodEnums.COSINE
 
-        if distance_method == DistanceMethodEnums.COSINE:
-            self.distance_method == models.Distance.COSINE
-        elif distance_method == DistanceMethodEnums.DOT:
-            self.distance_method == models.Distance.DOT
         
 
-    def connect(self,db_path:str):
+        if distance_method == DistanceMethodEnums.COSINE:
+            self.distance_method = models.Distance.COSINE
+        elif distance_method == DistanceMethodEnums.DOT:
+            self.distance_method = models.Distance.DOT
+        
+
+    def connect(self):
         self.client = QdrantClient(path=self.db_path)
 
 
@@ -78,7 +81,7 @@ class QdrantDBProvider(VectorDBInterface):
             collection_name=collection_name,
             points=[
                 models.PointStruct(
-                id=record_id , #if record_id else str(uuid.uuid4())
+                id=[record_id] , #if record_id else str(uuid.uuid4())
                 payload={"text": text,
                         "metadata": metadata},
                 vector=vector)])
@@ -100,7 +103,7 @@ class QdrantDBProvider(VectorDBInterface):
             metadata = [None] * len(texts) #علشان تعرف تعمل لوب عليها بدون ايرورز
 
         if record_ids is None :
-            record_ids = [None] * len(texts) #علشان تعرف تعمل لوب عليها بدون ايرورز
+            record_ids = list(range(0,len(texts))) #علشان تعرف تعمل لوب عليها بدون ايرورز
 
         for i in range(0,len(texts), batch_size): # الاي هتبدأ من الصفر بطول التكستس وهتنط بعدد الباتش سايز
             batch_end = i + batch_size
@@ -108,11 +111,12 @@ class QdrantDBProvider(VectorDBInterface):
             batch_texts = texts[i : batch_end] #وعاء مؤقت لنقل البيانات واحدة واحدة حتى لا يحدث انهيار للنظام او تجاوز الليميت
             batch_vectors = vectors[i : batch_end]
             batch_metadata = metadata[i : batch_end]
+            batch_record_ids = record_ids[i:batch_end]
 
 
             batch_records = [ #تأخذ النص رقم (1) مع الفيكتور رقم (1) مع الميتاداتا رقم (1) وتضعهم في قالب واحد اسمه PointStruct
                 models.PointStruct(
-        
+                id = batch_record_ids[x],
                 payload={"text": batch_texts[x],"metadata": batch_metadata[x]},
                 vector=batch_vectors[x])
 
@@ -131,9 +135,22 @@ class QdrantDBProvider(VectorDBInterface):
             return True
         
     def search_by_vector(self, collection_name: str, vector: list, limit: int = 5):
-        return  self.client.query_points(
+        results = self.client.query_points(
                         collection_name= collection_name,
                         query=vector, # المتجه الذي تبحث به
                         limit=limit,                # عدد النتائج (Top K)
                         with_payload=True       # لاسترجاع النصوص والميتاداتا
                     )
+        
+        #لو الريزلتس مش موجودة او اللينث بتاعه بصفر ريتيرن نون 
+        if not results.points or len(results.points) == 0 :
+            return None 
+        #عدي على كل ريزلت و ريتيرن السكيما بتاعت الرتريفد 
+        return [ 
+            RetrievedDocument(**{ #السكيما مهمة لأننا ممكن مستقبلا نتعامل  مع فيكتور داتا بيز مختلفة لذا ريزلت دوت سكور ممكن مثلا يبقا اسمها حاجة تاني
+                "score": result.score,
+                "text": result.payload["text"],
+                }
+            )
+            for result in results.points
+        ]

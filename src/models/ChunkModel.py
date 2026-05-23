@@ -27,7 +27,7 @@ class ChunkModel(BaseDataModel):
                     unique=index["unique"]
                 )
 
-    async def creat_chunk(self, chunk:DataChunk): ##بتاخد البيانات من المستخدم، تحولها لقاموس وترميها في المخزن.
+    async def create_chunk(self, chunk:DataChunk): ##بتاخد البيانات من المستخدم، تحولها لقاموس وترميها في المخزن.
         result = await self.collection.insert_one(chunk.dict(by_alias=True, exclude_unset=True)) 
         chunk._id = result.inserted_id                          
         return chunk
@@ -63,6 +63,17 @@ class ChunkModel(BaseDataModel):
         )
         return result.deleted_count 
     
+    async def get_project_chunks(self, project_id: ObjectId, page_no: int=1, page_size: int=50):
+        records = await self.collection.find({
+                    "chunk_project_id": project_id
+                }).skip(
+                    (page_no-1) * page_size
+                ).limit(page_size).to_list(length=None)
+
+        return [
+            DataChunk(**record)
+            for record in records
+        ]
 
     """
 ملخص عمل الـ "تشانك موديل" لإدارة قطع النصوص في "مونجو دي بي":
