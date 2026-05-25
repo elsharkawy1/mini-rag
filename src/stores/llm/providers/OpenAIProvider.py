@@ -4,14 +4,14 @@ from openai import OpenAI
 import logging
 
 class OpenAIProvider(LLMInterface):
-
+ 
     def __init__(self, api_key: str, api_url: str=None,
                        default_input_max_characters: int=1000,
                        default_generation_max_output_tokens: int=1000,
                        default_generation_temperature: float=0.1):
         
         self.api_key = api_key
-        self.base_url = api_url if api_url and len(api_url) else None #احيانا بنحتاجها واحيانا لا ولو مبعتناش النون بشكل صريح واتبعت في فايربل الافتراضي بيضرب ايرور من جوا المكتبة 
+        self.api_url = api_url  #احيانا بنحتاجها واحيانا لا ولو مبعتناش النون بشكل صريح واتبعت في فايربل الافتراضي بيضرب ايرور من جوا المكتبة 
 
         self.default_input_max_characters = default_input_max_characters
         self.default_generation_max_output_tokens = default_generation_max_output_tokens
@@ -24,7 +24,7 @@ class OpenAIProvider(LLMInterface):
 
         self.client = OpenAI(
             api_key = self.api_key,
-           base_url = self.base_url
+           base_url = self.api_url if self.api_url and len(self.api_url) else None
         )
         self.enums = OpenAIEnums
         self.logger = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ class OpenAIProvider(LLMInterface):
     def process_text(self, text: str):
         return text[:self.default_input_max_characters].strip()
 
-    def generate_text(self, prompt: str, chat_history: list=[], max_output_tokens: int=None,
+    def generate_text(self, prompt: str, chat_history: list=[], max_output_tokens: int=None, # الشات هيستوري الاي اي بيقول احفظ القيمة بنون هنا وخلي الليست فاضية من داخل الفانكشن علشان الايرورز
                             temperature: float = None):
         
         if not self.client:

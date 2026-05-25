@@ -40,7 +40,7 @@ class QdrantDBProvider(VectorDBInterface):
 
     
     def get_collection_info(self, collection_name: str) -> dict:
-        return self.client.get_collections(collection_name= collection_name)
+        return self.client.get_collection(collection_name= collection_name)
 
 
     def delete_collection(self, collection_name: str):
@@ -132,7 +132,7 @@ class QdrantDBProvider(VectorDBInterface):
                 self.logger.error(f"Error while inserting batch: {e}")
                 return False
         
-            return True
+        return True
         
     def search_by_vector(self, collection_name: str, vector: list, limit: int = 5):
         results = self.client.query_points(

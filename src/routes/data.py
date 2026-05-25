@@ -193,7 +193,7 @@ async def process_endpoint(project_id: str, process_request: process_request, re
                                 status_code = status.HTTP_400_BAD_REQUEST,
                                     content= {
                                         
-                                        "signal": ResponseSignal.PROCESSING_FAILD.value
+                                        "signal": ResponseSignal.PROCESSING_FAILED.value
                                         
                                     }
 

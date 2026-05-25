@@ -19,7 +19,7 @@ class TemplateParser:
         if not language:
             self.language = self.default_language
 
-        language_path = os.path.join(self.current_path,"locales",language) #المفروض تمرر self.language لانها ب none
+        language_path = os.path.join(self.current_path,"locales", self.language) #المفروض تمرر self.language لانها ب none
         
         if os.path.exists(language_path): #لو روحت على اسم اللغة اللي مديهولي ولقيته
             self.language = language
@@ -41,7 +41,7 @@ class TemplateParser:
     #  - لو مش موجود هنرجع نون
     #  - هنعرف كي اتربيوت ودة بنعرف جواه متغير البرومبت اللي احنا عايزينه 
     # - هنعمل ريترن للكي اتربيوت دوت الدالة اللي هنديها الفارز تعوضهم في البرومبت
-    def get(self, group:str, key:str, vars:dict = {}):
+    def get(self, group:str, key:str, vars:dict = {}): #بيقول مينفعش تبعت قوس فاضي
 
         if not group or not key:
             return None

@@ -122,7 +122,9 @@ class NLPController(BaseController):
             for idx, doc in enumerate(retrieved_documents) #دالة enumerate بترجع ترتيب التشانك الاول من الزيرو بعدين التشانك نفسها
         ])
 
-        footer_prompt = self.template_parser.get("rag", "footer_prompt")
+        footer_prompt = self.template_parser.get("rag", "footer_prompt",{
+            "query" : query
+        })
 
         chat_history = [
             self.generation_client.construct_prompt(
@@ -137,5 +139,5 @@ class NLPController(BaseController):
             prompt = full_prompt,
             chat_history = chat_history
         )
-
+ 
         return answer,full_prompt,chat_history

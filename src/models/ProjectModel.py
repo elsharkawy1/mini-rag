@@ -28,7 +28,7 @@ class ProjectModel(BaseDataModel):
                 )
 
 
-    async def creat_project(self, project: Project): ## الفانكشن دي وظيفتها بتحط في الداتا بيز كوليكشن اسمه بروجيكت مع الاي دي بتاعه اللي بيكون جزء منه في الداتا بيز
+    async def create_project(self, project: Project): ## الفانكشن دي وظيفتها بتحط في الداتا بيز كوليكشن اسمه بروجيكت مع الاي دي بتاعه اللي بيكون جزء منه في الداتا بيز
         result = await self.collection.insert_one(project.dict(by_alias=True, exclude_unset=True) ) ## model_dump == dict  ##كل ما بستخدم موتور باستخدم معاه اسيكنك و اويت
         project.id = result.inserted_id #الانسيرتد اي دي عبارة عن خاصية جوا الاوبجيكت ريزلت لانه بقا اوبجيكت بعد ما قلنا انه يساوي الانسيرت وان في المونجو
         return project
@@ -43,7 +43,7 @@ class ProjectModel(BaseDataModel):
         if record is None:
             #creat updated project with the id
             project = Project(project_id=project_id)
-            project = await self.creat_project(project = project)
+            project = await self.create_project(project = project)
             return project
         
         return Project(**record) ##بيرجع الديكشناري على هيئة اوبجيكت مش دكشناري 
@@ -54,9 +54,9 @@ class ProjectModel(BaseDataModel):
 
         #calculate tutal nummbers of pages
 
-        total_pages = total_documents/page_size
+        total_pages = total_documents // page_size
         if total_pages % page_size > 0:
-            total_pages +=1 
+            total_pages +=1  #ال ai علق على الموضوع دة وقال غلط فمش عارف 
 
         cursor = self.collection.find().skip((page-1)* page_size).limit(page_size) #السكيب يعني عدد الصفحات اللي هيتخطاها اول صفحة السكيب بصفر فمش هيتخطى حاجة والباقي هيتخطى عشرة 
         projects = []
@@ -84,7 +84,7 @@ class ProjectModel(BaseDataModel):
 
 * إعداد الـ "كوليكشن": يبدأ الـ "كلاس" بتحديد "كوليكشن" المشاريع من الـ "إينومز"، ويتأكد من عمل "إنيت" للـ "إيندكسز" لضمان فرادة البيانات وسرعة الوصول إليها.
 * إنشاء الـ "إنستانس": يستخدم الـ "كلاس ميثود" لضمان تشغيل الـ "إنيت كوليكشن" بمجرد بناء الكائن (Object).
-* إضافة مشروع جديد: دالة (creat_project) تأخذ بيانات المشروع وتحولها لـ "ديكشنري" باستخدام (dict) ثم تعمل لها "إنسيرت" في القاعدة، وتحدث الكائن بالـ "إنسيرتد آي دي".
+* إضافة مشروع جديد: دالة (create_project) تأخذ بيانات المشروع وتحولها لـ "ديكشنري" باستخدام (dict) ثم تعمل لها "إنسيرت" في القاعدة، وتحدث الكائن بالـ "إنسيرتد آي دي".
 * ميزة "جيت أور كرييت": توفر دالة (get_project_or_create_one) ذكاءً في التعامل؛ فهي تبحث عن المشروع بالـ "بروجكت آي دي"، فإذا لم تجده تقوم بإنشائه فوراً وإعادته كـ "أوبجيكت".
 * نظام الـ "باجينيشن" (Pagination): دالة (get_all_projects) تسمح بجلب المشاريع على شكل صفحات؛ حيث تحسب إجمالي المستندات وعدد الصفحات الكلي، وتستخدم الـ "سكيب" (skip) والـ "ليمت" (limit) لتحديد النتائج المطلوبة لكل صفحة.
 * التحويل لـ "أوبجيكت": يتم استخدام "آسينك فور لوب" للمرور على الـ "كيرسور" (cursor) وتحويل كل "ديكشنري" قادم من القاعدة إلى "أوبجيكت" من نوع "بروجكت" لسهولة التعامل معه في باقي الكود.
